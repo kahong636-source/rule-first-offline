@@ -1,4 +1,6 @@
-# Rule First — iPad offline edition
+# Trading Rules Check List — iPad offline edition
+
+Repository: [kahong636-source/trading-rules-check-list](https://github.com/kahong636-source/trading-rules-check-list).
 
 A separate offline version of the trading checklist. No analytics, market-data connection, or trade-history storage. All strategies and current checks remain in the browser or installed Home Screen app that created them. Google sign-in for the hosted installation is pending configuration; the current app bundle does not claim to enforce authentication.
 
