@@ -1,0 +1,10 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+const files = ['index.html','app.js','state.js','style.css','offline.js','offline.css','manifest.webmanifest','icon.svg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
+const digest = data => createHash('sha256').update(data).digest('hex');
+const assets = await Promise.all(files.map(async file => ({ file, sha256: digest(await readFile(new URL('../dist/' + file, import.meta.url))) })));
+const template = await readFile(new URL('./sw-template.js', import.meta.url), 'utf8');
+const version = digest(JSON.stringify(assets) + template).slice(0, 16);
+await writeFile(new URL('../dist/sw.js', import.meta.url), template.replace('__BUILD_ID__', version).replace('__ASSETS__', JSON.stringify(assets, null, 2)));
+await writeFile(new URL('../dist/.nojekyll', import.meta.url), '');
+console.log(`Built offline version ${version}: ${files.length} verified local assets.`);

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-HK">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b1119">
+    <meta name="description" content="落單前，逐項確認你嘅交易規則。自訂策略、必要與加分條件，手動清空。">
+    <meta name="color-scheme" content="dark">
+    <meta name="application-name" content="Rule First">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Rule First">
+    <title>Rule First · 交易前確認</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./offline.css">
+    <script type="module" src="./app.js"></script>
+    <script type="module" src="./offline.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Rule First 主頁">
+        <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 7h16v18H8zM12 3v7M20 3v7M12 17l3 3 6-7"/></svg></span>
+        <span>RULE FIRST<span class="brand-sub">交易前確認</span></span>
+      </a>
+      <span id="offline-badge" class="offline-badge" role="status">準備離線版本…</span>
+    </header>
+    <div id="storage-warning" class="storage-warning" role="alert" hidden></div>
+    <section class="install-card" id="install-card" aria-label="離線安裝">
+      <div class="install-copy"><strong id="offline-title">首次設定：將工具放入 iPad</strong><p id="offline-message">正在檢查離線檔案。首次開啟請保持連線。</p></div>
+      <button type="button" class="button button-secondary" id="install-help">安裝步驟</button>
+      <button type="button" class="button button-primary" id="offline-retry" hidden>重新下載</button>
+      <button type="button" class="button button-primary" id="apply-update" hidden>更新版本</button>
+      <details id="install-steps">
+        <summary>點樣加入主畫面及離線使用？</summary>
+        <ol>
+          <li>用 iPad Safari 開啟呢個網址。</li>
+          <li>按「分享」→「加至主畫面」，開啟「以網頁 App 開啟」，名稱用 Rule First，再按「加入」。</li>
+          <li><strong>保持連線，從主畫面新 icon 開啟一次</strong>，等上方顯示「離線可用」。</li>
+          <li>之後先設定策略。開飛航模式、關閉再從 icon 開啟一次，確認可以正常使用。</li>
+        </ol>
+        <p>請固定從同一個主畫面 icon 使用。Safari 同主畫面版本各自保存設定，唔會自動互相搬移。</p>
+        <p>資料只存在呢部 iPad。刪除主畫面版本或清除網站資料後，可能需要重新下載及設定。</p>
+      </details>
+    </section>
+    <div class="workspace">
+      <aside class="sidebar" aria-label="策略選擇">
+        <div class="sidebar-title"><h2>我的策略</h2><span id="strategy-count" class="count-label"></span></div>
+        <nav id="strategy-list" aria-label="我的策略"></nav>
+        <button id="new-strategy" class="button button-dashed full-width" type="button"><span aria-hidden="true">＋</span> 新增策略</button>
+        <div class="sidebar-note">
+          <span class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4"/></svg></span>
+          <div><strong id="save-label">設定自動保存在此瀏覽器</strong><p>檢查完，按「清空剔選」再開始。<br>唔會建立交易歷史紀錄。</p></div>
+        </div>
+      </aside>
+      <main id="main" tabindex="-1"></main>
+    </div>
+    <dialog id="editor-dialog" aria-labelledby="dialog-title">
+      <form id="editor-form">
+        <div class="dialog-top"><h2 id="dialog-title"></h2><button class="icon-button" type="button" id="close-dialog" aria-label="關閉">×</button></div>
+        <div id="dialog-body"></div>
+        <p id="dialog-error" class="form-error" role="alert" hidden></p>
+        <div class="dialog-actions"><button id="cancel-dialog" class="button button-secondary" type="button">取消</button><button id="submit-dialog" class="button button-primary" type="submit">儲存</button></div>
+      </form>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <noscript><div class="storage-warning">請啟用 JavaScript 以使用策略檢查清單。</div></noscript>
+  </body>
+</html>
