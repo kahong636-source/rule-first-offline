@@ -3,3 +3,11 @@ outputs/
 qa/
 *.log
 .DS_Store
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+.wrangler/
+*.pem
+*.key

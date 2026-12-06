@@ -109,7 +109,6 @@ function render() {
   }
   const info = progress(strategy);
   const status = info.ready ? '必要條件已齊' : !info.required ? '先設定必要條件' : `尚欠 ${info.required - info.requiredDone} 個必要條件`;
-  const percentage = info.required ? info.requiredDone / info.required * 100 : 0;
   $('#main').innerHTML = `<div class="main-heading">
     <div><p class="eyebrow">PRE-TRADE CHECKLIST</p><h1>${escape(strategy.name)}</h1><p class="heading-description">${editing ? '寫清楚規則，方便每次一致執行。' : '落單之前，逐項確認你嘅入場規則。'}</p></div>
     <button class="button ${editing ? 'button-primary' : 'button-secondary'} edit-toggle" data-action="toggle-edit">${icon(editing ? 'check' : 'edit')}${editing ? '完成編輯' : '編輯策略'}</button>
@@ -117,7 +116,7 @@ function render() {
   ${editing ? `<div class="edit-toolbar"><span>正在編輯策略</span><div><button class="button button-quiet" data-action="rename-strategy">改名</button><button class="button button-quiet danger-text" data-action="delete-strategy">刪除策略</button></div></div>` : ''}
   <div class="overview ${info.ready ? 'is-ready' : ''}">
     <div class="overview-top"><span class="status-tag">${icon(info.ready ? 'check' : 'shield')}${info.ready ? '已完成檢查' : !info.required ? '等待設定' : '檢查中'}</span><span class="overview-fraction"><strong>${info.requiredDone}</strong> / ${info.required}<span> 必要條件</span></span></div>
-    <div class="progress-track" role="progressbar" aria-label="必要條件完成進度" aria-valuemin="0" aria-valuemax="${info.required || 1}" aria-valuenow="${info.requiredDone}"><div style="width:${percentage}%"></div></div>
+    <progress class="progress-track" aria-label="必要條件完成進度" max="${info.required || 1}" value="${info.requiredDone}"></progress>
   </div>
   ${group('required', strategy, info)}
   ${group('bonus', strategy, info)}

@@ -1,10 +1,10 @@
 # Rule First — iPad offline edition
 
-A separate offline version of the trading checklist. No account, backend, analytics, market-data connection, or trade-history storage. All strategies and current checks remain in the browser or installed Home Screen app that created them.
+A separate offline version of the trading checklist. No analytics, market-data connection, or trade-history storage. All strategies and current checks remain in the browser or installed Home Screen app that created them. Google sign-in for the hosted installation is pending configuration; the current app bundle does not claim to enforce authentication.
 
 ## Install on iPad
 
-1. Open the published GitHub Pages HTTPS URL in Safari while online.
+1. Open the published HTTPS installation URL in Safari while online. A production URL is pending hosting and Google sign-in configuration.
 2. Share → Add to Home Screen. Keep **Open as Web App** enabled; name it **Rule First**.
 3. **While still online, open the new Home Screen icon once.** Wait until the badge says **離線可用**.
 4. Create your strategies in that Home Screen version. Safari and the installed web app have separate storage; existing Safari settings are not copied automatically.
@@ -26,13 +26,15 @@ After successful installation, the computer and Internet connection are not need
 - Updates wait for the user's **更新版本** action or for the old app to fully close.
 - The visible offline badge verifies that every required asset exists in the active cache.
 
-## GitHub Pages
+## Publication and authentication
 
-This repository is **private**, as requested. At setup on 2026-12-07, GitHub displayed **Upgrade or make this repository public to enable Pages**. No Pages installation URL has been published. Keep the repository private; an eligible account plan or another approved HTTPS host is needed to publish the installer.
+This repository is **public**, as requested on 2026-12-07. It contains app code and the generic `5m ORB` example, not browser settings or login credentials. Anyone can inspect and copy this source.
 
-When Pages is available, select **Settings → Pages → Source: GitHub Actions**, then **Actions → Publish offline checklist → Run workflow** on `main`. The included manual workflow builds, tests, and deploys `dist/`. It does not attempt deployment automatically while Pages is unavailable.
+Google sign-in requires an identity-provider configuration and a suitable host. A static GitHub Pages website cannot enforce server-side access control. The included GitHub Pages workflow remains manual and has not been run; publishing it directly would expose an unauthenticated copy of the app. Do not present that copy as protected by Google sign-in.
 
-A private repository does not make a normal GitHub Pages website private. A no-login installation website is accessible to anyone with its address. User-created strategies and ticks stay on the iPad and are never uploaded. All app paths are relative, so a project URL such as `https://USERNAME.github.io/REPOSITORY/` is supported.
+For hosting with Cloudflare Pages, `dist/_headers` supplies additional HTTP security headers. All production and preview addresses must receive the intended access policy before the installation link is delivered. OAuth secrets must remain in the provider/host configuration and must never be committed to this repository. These headers alone do not enable authentication.
+
+An installed offline copy can run without a network login; server-side revocation cannot erase that cached copy. Protect the iPad itself with its device lock. Browser storage is local and unencrypted by the app, and is not currently separated by Google account. See [SECURITY-REVIEW.md](SECURITY-REVIEW.md) for review scope, changes, and pending authentication checks.
 
 ## Development
 
