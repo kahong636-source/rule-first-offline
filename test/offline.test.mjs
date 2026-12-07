@@ -7,12 +7,14 @@ import vm from 'node:vm';
 const template = await readFile(new URL('../scripts/sw-template.js', import.meta.url), 'utf8');
 const assets = ['index.html', 'app.js', 'style.css'].map(file => ({ file, sha256: createHash('sha256').update(`file:${file}`).digest('hex') }));
 
-function harness(scope = 'https://example.test/rule-first/', offline = false) {
+function harness(scope = 'https://example.test/rule-first/', offline = false, canonicalHosting = false) {
   const handlers = new Map();
   const stores = new Map();
   const calls = [];
   let networkOffline = offline;
   let failedFile = '';
+  let redirectedFile = '';
+  let corruptedFile = '';
   let skipped = 0;
   let claimed = 0;
   const cacheAPI = {
@@ -33,9 +35,12 @@ function harness(scope = 'https://example.test/rule-first/', offline = false) {
       const url = typeof request === 'string' ? request : request.url;
       calls.push(url);
       if (networkOffline) throw new TypeError('Offline');
-      const file = url.slice(scope.length);
+      const path = url.slice(scope.length);
+      const file = path || 'index.html';
       if (file === failedFile) return new Response('Not found', { status: 404 });
-      return new Response(`file:${file}`);
+      const response = new Response(file === corruptedFile ? 'Unexpected HTML' : `file:${file}`);
+      if (file === redirectedFile || (canonicalHosting && path === 'index.html')) Object.defineProperty(response, 'redirected', { value: true });
+      return response;
     },
     self: {
       registration: { scope },
@@ -57,8 +62,32 @@ function harness(scope = 'https://example.test/rule-first/', offline = false) {
     handlers.get('fetch')({ request: { url: new URL(path, scope).href, method: 'GET', mode }, respondWith: promise => response = promise });
     return response;
   }
-  return { stores, cacheAPI, calls, lifecycle, status, request, setOffline: value => networkOffline = value, fail: value => failedFile = value, get skipped() { return skipped; }, get claimed() { return claimed; } };
+  return { stores, cacheAPI, calls, lifecycle, status, request, setOffline: value => networkOffline = value, fail: value => failedFile = value, redirect: value => redirectedFile = value, corrupt: value => corruptedFile = value, get skipped() { return skipped; }, get claimed() { return claimed; } };
 }
+
+test('canonical static hosting installs at root and subpaths without following index redirects', async () => {
+  for (const scope of ['https://example.test/', 'https://example.test/rule-first/']) {
+    const app = harness(scope, false, true);
+    await app.lifecycle('install');
+    await app.lifecycle('activate');
+    assert.equal((await app.status()).ready, true);
+    assert.ok(app.calls.includes(scope));
+    assert.ok(!app.calls.includes(new URL('index.html', scope).href));
+    app.setOffline(true);
+    assert.equal(await (await app.request('./')).text(), 'file:index.html');
+    assert.equal(await (await app.request('index.html')).text(), 'file:index.html');
+  }
+});
+
+test('canonical page downloads still reject authentication redirects and mismatched HTML', async () => {
+  for (const failure of ['redirect', 'corrupt']) {
+    const app = harness();
+    app[failure]('index.html');
+    await assert.rejects(app.lifecycle('install'));
+    assert.equal((await app.status()).ready, false);
+    assert.equal(app.stores.values().next().value.size, 0);
+  }
+});
 
 test('a complete installation supports cold navigation and every app asset with no server', async () => {
   const app = harness();

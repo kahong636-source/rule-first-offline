@@ -11,3 +11,9 @@
 - Physical iPad Safari/Home Screen installation is not tested here. The installation instructions require opening the Home Screen app online once and verifying it in Airplane Mode.
 
 No browser test data is included in the deployable files. The original Sites project is not changed by this separate offline edition.
+
+## Hosting compatibility and strategy controls — 2026-12-08
+
+- All 16 Node tests passed after changing the index download to the canonical directory URL. Root and subpath hosting are covered; redirected login responses and mismatched HTML remain rejected.
+- Rename and delete controls are now visible without entering edit mode. The existing deletion dialog names the strategy, warns that deletion cannot be undone, and focuses Cancel initially.
+- Google provider connection test and permitted-account sign-in to the production checklist succeeded.

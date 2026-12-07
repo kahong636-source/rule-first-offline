@@ -9,7 +9,10 @@ const expectedURLs = new Set(ASSETS.map(asset => assetURL(asset.file)));
 
 async function downloadAssets() {
   const responses = await Promise.all(ASSETS.map(async asset => {
-    const request = new Request(assetURL(asset.file), { cache: 'reload', credentials: 'same-origin' });
+    // Static hosts may redirect index.html to the directory URL. Download that
+    // canonical page directly; keep the explicit cache key and hash validation.
+    const downloadURL = asset.file === 'index.html' ? BASE.href : assetURL(asset.file);
+    const request = new Request(downloadURL, { cache: 'reload', credentials: 'same-origin' });
     const response = await fetch(request);
     if (!response.ok || response.type === 'opaque' || response.redirected) throw new Error('Asset download failed');
     const digest = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());

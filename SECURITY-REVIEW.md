@@ -4,14 +4,14 @@
 
 Reviewed the static app, storage/state handling, user-input rendering, offline worker, build and local preview scripts, deployment workflow, and the two existing repository commits (initial README and initial app upload). No embedded passwords, access tokens, private keys, real trading records, or user-created browser strategies were found in that reviewed content. This is a source review and targeted verification, not a guarantee against every vulnerability or a production penetration test.
 
-The source repository is public by the owner's request. Authentication for the hosted installer is not configured yet. No authenticated production deployment has been verified.
+The source repository is public by the owner's request. The static app is deployed to Cloudflare Pages. Cloudflare Access configuration covers the production hostname and wildcard deployment subdomains, with an exact-email allow policy and Google selected as the sole identity provider. Google authentication and access to the checklist with the permitted account have been verified.
 
 ## Data and network behavior
 
 - Strategies and current ticks are stored under `rule-first.checklist.v1` in localStorage on the device. There is no trade history, cloud sync, analytics SDK, or external font/CDN dependency.
 - App code makes same-origin requests for its own static assets. The offline worker caches only the explicitly listed app files and never uploads or caches user settings.
 - The repository includes only a generic `5m ORB` example. Local browser QA data is not included in the deployable files.
-- A future Google login will disclose normal identity/authentication information to Google and the chosen access provider. It must not upload strategy content. Hosting providers may retain ordinary request metadata such as IP addresses.
+- Google login shares normal identity/authentication information with Google and Cloudflare Access. It does not add any strategy upload to the app. Hosting providers may retain ordinary request metadata such as IP addresses.
 
 ## Controls checked and improvements made
 
@@ -31,11 +31,20 @@ The source repository is public by the owner's request. Authentication for the h
 - Reload preserved both the hostile text safely and the selected checkbox. Native progress updated correctly.
 - Browser reported the app as offline-ready with the CSP enabled. No browser warning/error was recorded during these interactions.
 
-## Known limits and pending release checks
+## Deployment checks — 2026-12-08
+
+- Cloudflare Pages successfully built and deployed the reviewed app. GitHub integration is restricted to this repository.
+- Unauthenticated production, deployment-preview, and direct `app.js` navigation reached Cloudflare Access instead of app content.
+- The saved application configuration selects only Google, covers both production and wildcard deployment hostnames, and uses an exact-email allow rule. No allowlist, OAuth credential, or dashboard export was added to the repository.
+- The Google provider connection test succeeded, followed by a successful Google login to the production checklist with the permitted account. An initial dashboard/live configuration discrepancy cleared before these successful checks. The OAuth secret was entered by the owner directly into the provider dashboard and was not copied into the workspace or repository.
+- A live offline-install failure exposed the host's redirect from `index.html` to the directory URL. The worker now downloads the canonical directory page, with the original hash and redirect-rejection checks retained. All 16 Node tests pass, including canonical root/subpath hosting, rejection of authentication redirects and unexpected HTML, and existing checklist behavior.
+- Replaced the legacy manual GitHub Pages publishing workflow with read-only build/test checks. Cloudflare remains the deployment host.
+
+## Known limits and further device checks
 
 - localStorage is not encrypted by the app. Anyone with access to the unlocked device/browser can read it. It is currently one local workspace, not per-Google-account storage.
 - Public source can be copied and run elsewhere regardless of the deployed site's login policy.
 - A cached offline copy does not revalidate a server session on each use. Revoking online access cannot remotely erase it. Requiring fresh online authentication every time conflicts with indefinite offline use.
 - Do not place OAuth client secrets, access tokens, email allowlists, or account credentials in public frontend files. Do not mistake a frontend-only login screen for server-side authorization.
-- Before releasing the authenticated installation link, configure the allowed Google identities and check unauthenticated, allowed, denied, expired-session, direct-asset, and alternate-hostname access. Also test iPad Safari and the Home Screen app, updates after session expiry, and offline reopening.
-- Google authentication and live hosting-header enforcement remain untested until the external account configuration is complete.
+- Unauthenticated access, permitted-account Google login, direct assets, and a deployment hostname were tested. Denied-account login, expired sessions, live hosting-header enforcement, and updates after session expiry have not been exercised end to end. The exact-email policy was inspected; no other account was used for testing.
+- Physical iPad Safari/Home Screen installation remains a device check: open the Home Screen app online, wait for **離線可用**, then close and reopen in Airplane Mode before relying on offline use.
